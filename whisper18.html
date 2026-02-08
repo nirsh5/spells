@@ -1,0 +1,674 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Flowing Text Animation</title>
+    <style>
+        * { cursor: url('png/basic-cursor%20(2).png') 10 5, auto !important; } a, button, .nav-item, .rose-toggle, .info-toggle, .sound-toggle, [onclick] { cursor: url('png/basic-cursor%20(2).png') 10 5, pointer !important; }
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #0f0a06;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: baskervville, serif;
+            overflow: hidden;
+            perspective: 1200px;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 1200ms ease;
+        }
+        
+        body.revealed {
+            opacity: 1;
+        }
+        
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+        }
+        
+        .spiral {
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        
+        .line {
+            position: absolute;
+            color: #b10000;
+            font-size: 14px;
+            font-weight: bold;
+            white-space: nowrap;
+            transform-style: preserve-3d;
+            will-change: transform, opacity;
+            text-align: center;
+        }
+
+        /* כפתור ורד */
+        .rose-toggle {
+            position: fixed;
+            top: 30px;
+            left: 24px;
+            z-index: 10001;
+            width: 50px;
+            height: 50px;
+            background-image: url('png/rose.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 400ms ease;
+            pointer-events: auto;
+        }
+
+        body.revealed .rose-toggle {
+            opacity: 0.9;
+        }
+
+        .rose-toggle:hover {
+            opacity: 1;
+        }
+
+        /* הבר הצדדי */
+        .nav-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100px;
+            height: 100vh;
+            background: #0f0a06;
+            z-index: 10000;
+            transform: translateX(-100%);
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 30px;
+            padding-bottom: 40px;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+
+        .nav-sidebar::-webkit-scrollbar { display: none; }
+        .nav-sidebar.open { transform: translateX(0); }
+
+        .nav-home-btn {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            opacity: 1;
+            display: block;
+        }
+
+        .nav-home-btn:hover { filter: brightness(1.2); }
+
+        .nav-item {
+            font-family: "Baskervville", serif;
+            font-size: 16px;
+            color: #f2f2f2;
+            text-decoration: none;
+            padding: 8px 0;
+            width: 100%;
+            text-align: center;
+            opacity: 0.4;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        .nav-item:hover {
+            color: #b10000;
+            opacity: 1;
+            font-weight: 600;
+            transform: scale(1.15);
+        }
+
+        /* כפתור WORDS בבר */
+        a.words-link {
+            display: block !important;
+            margin-top: 15px !important;
+            font-family: 'Baskervville', serif !important;
+            font-size: 11px !important;
+            line-height: 1 !important;
+            color: #8a857f !important;
+            text-decoration: none !important;
+            transition: color 0.3s ease !important;
+            padding: 8px 0;
+            width: 100%;
+            text-align: center;
+        }
+
+        a.words-link:hover {
+            color: #b10000 !important;
+            text-decoration: none !important;
+            cursor: pointer !important;
+        }
+
+        /* כפתור אינפו */
+        .info-toggle {
+            position: fixed;
+            top: 30px;
+            left: 84px;
+            z-index: 10000;
+            pointer-events: auto;
+            background: transparent;
+            border: 0;
+            padding: 0;
+            opacity: 0;
+            transition: all 400ms ease;
+            cursor: pointer;
+        }
+
+        body.revealed .info-toggle {
+            opacity: 0.9;
+        }
+
+        .info-toggle:hover {
+            opacity: 1;
+        }
+
+        .info-toggle img {
+            width: 40px;
+            height: auto;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        .info-toggle:not(.open) img {
+            content: url('png/toggle-info-closed.png');
+        }
+
+        .info-toggle.open img {
+            content: url('png/toggle-info-open.png');
+        }
+
+        /* כפתור סאונד */
+        .sound-toggle {
+            pointer-events: auto;
+            position: fixed;
+            top: 38px;
+            right: 30px;
+            z-index: 10000;
+            background: transparent;
+            border: 0;
+            padding: 0;
+            opacity: 0;
+            transition: all 400ms ease;
+            cursor: pointer;
+        }
+
+        body.revealed .sound-toggle {
+            opacity: 0.95;
+        }
+
+        .sound-toggle:hover {
+            opacity: 1;
+            filter: none;
+        }
+
+        .sound-toggle img {
+            width: 37px;
+            height: 37px;
+            display: block;
+        }
+
+        /* פאנל מידע */
+        .info-panel {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 9998;
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: all 400ms ease;
+        }
+
+        .info-panel.open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .info-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0px;
+            max-width: 320px;
+        }
+
+        .info-line {
+            font-family: 'Baskervville', serif;
+            font-size: 14px;
+            font-style: italic;
+            font-weight: 400;
+            color: #b10000;
+            line-height: 1.2;
+        }
+
+        @media (max-width: 768px) {
+            .rose-toggle {
+                top: 15px;
+                left: 15px;
+                width: 40px;
+                height: 40px;
+            }
+
+            .info-toggle {
+                top: 15px;
+                left: 65px;
+            }
+            
+            .info-toggle img {
+                width: 30px;
+            }
+
+            .sound-toggle {
+                top: 18px;
+                right: 20px;
+            }
+            
+            .sound-toggle img {
+                width: 30px;
+                height: 30px;
+            }
+            
+            .info-panel {
+                bottom: 20px;
+                left: 20px;
+                gap: 15px;
+            }
+            
+            .info-line {
+                font-size: 12px;
+            }
+            
+            .info-section {
+                max-width: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .info-panel {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .info-line {
+                font-size: 11px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- כפתור ורד -->
+    <button id="roseToggle" class="rose-toggle"></button>
+
+    <!-- הבר הצדדי -->
+    <nav id="navSidebar" class="nav-sidebar">
+        <img src="png/rose.png" alt="Home" class="nav-home-btn" onclick="window.location.href='witch-as-a-muse.html'">
+    </nav>
+
+    <!-- כפתור אינפו -->
+    <button id="infoToggle" class="info-toggle">
+        <img src="png/toggle-info-closed.png" alt="info">
+    </button>
+
+    <!-- כפתור סאונד -->
+    <button id="soundToggle" class="sound-toggle">
+        <img id="soundIcon" src="png/sound-on.png" alt="sound on">
+    </button>
+
+    <!-- פאנל מידע -->
+    <div id="infoPanel" class="info-panel">
+        <div class="info-section">
+            <div class="info-line">title: IAO</div>
+            <div class="info-line">language: Greek</div>
+            <div class="info-line">date: Roman period</div>
+            <div class="info-line">(very frequent in Greek magical texts)</div>
+        </div>
+        <div class="info-section">
+            <div class="info-line">function: Invoked divine name in Greek magic</div>
+            <div class="info-line">(voces magicae)</div>
+            <div class="info-line">source: Greek Magical Papyri /</div>
+            <div class="info-line">late antique magical texts (IAO)</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="spiral" id="spiral"></div>
+    </div>
+    
+    <script>
+        const sentence = "IAO";
+        const numColumns = 15;
+        
+        const totalLines = 60;
+        const spiralElement = document.getElementById('spiral');
+        
+        // Create line elements for each column with different wave properties
+        const columnProperties = [];
+        for (let col = 0; col < numColumns; col++) {
+            columnProperties.push({
+                waveAmplitude: 20 + Math.random() * 100,
+                waveFrequency: 0.5 + Math.random() * 1.5,
+                phaseOffset: Math.random() * Math.PI * 2,
+                zigzagIntensity: Math.random() * 3 + 1
+            });
+        }
+        
+        const lineElements = [];
+        for (let col = 0; col < numColumns; col++) {
+            for (let i = 0; i < totalLines; i++) {
+                const el = document.createElement('div');
+                el.className = 'line';
+                el.textContent = sentence;
+                spiralElement.appendChild(el);
+                lineElements.push({
+                    el: el,
+                    column: col,
+                    baseAngle: (i / totalLines) * Math.PI * 4,
+                    baseY: i * 20 - (totalLines * 10),
+                    lineIndex: i,
+                    isFalling: false,
+                    fallSpeed: 0,
+                    fallY: 0
+                });
+            }
+        }
+        
+        // Click handler to make random IAO fall - רק על ה-container, לא על כפתורים
+        const container = document.querySelector('.container');
+        container.addEventListener('click', function(e) {
+            // רק אם לא לחצנו על כפתור
+            if (!e.target.closest('button')) {
+                const randomLine = lineElements[Math.floor(Math.random() * lineElements.length)];
+                if (!randomLine.isFalling) {
+                    randomLine.isFalling = true;
+                    randomLine.fallSpeed = 3;
+                    randomLine.fallY = 0;
+                }
+            }
+        });
+        
+        let phase = 0;
+        
+        function animate() {
+            phase += 0.008; // Slower movement
+            
+            lineElements.forEach((line, idx) => {
+                const colProps = columnProperties[line.column];
+                const angle = line.baseAngle + phase * 0.1;
+                
+                let y, fadeOpacity;
+                
+                if (line.isFalling) {
+                    // Falling mode - accelerate downward
+                    line.fallY += line.fallSpeed;
+                    line.fallSpeed += 0.4; // Gravity acceleration
+                    
+                    const yOffset = (line.baseY + phase * 5) % (totalLines * 20);
+                    const baseY = yOffset < -(totalLines * 10) ? yOffset + (totalLines * 20) : yOffset;
+                    y = baseY + line.fallY;
+                    
+                    // Fade out quickly while falling
+                    fadeOpacity = Math.max(0, 1 - (line.fallY / 400));
+                    
+                    // Reset if completely off screen
+                    if (y > window.innerHeight || fadeOpacity <= 0) {
+                        line.isFalling = false;
+                        line.fallY = 0;
+                        line.fallSpeed = 0;
+                    }
+                } else {
+                    // Normal mode
+                    const yOffset = (line.baseY + phase * 5) % (totalLines * 20);
+                    y = yOffset < -(totalLines * 10) ? yOffset + (totalLines * 20) : yOffset;
+                    
+                    // Fade out as it goes down - disappear gradually at bottom
+                    const screenBottom = window.innerHeight / 2;
+                    const fadeStart = screenBottom - 150;
+                    fadeOpacity = 1;
+                    if (y > fadeStart) {
+                        fadeOpacity = 1 - ((y - fadeStart) / 150);
+                        fadeOpacity = Math.max(0, fadeOpacity);
+                    }
+                }
+                
+                // Multiple wave frequencies for zigzag effect
+                const wavePhase = phase * colProps.waveFrequency + colProps.phaseOffset;
+                const wave1 = Math.sin(angle * colProps.zigzagIntensity + wavePhase) * colProps.waveAmplitude;
+                const wave2 = Math.sin(angle * colProps.zigzagIntensity * 2 + wavePhase * 1.3) * (colProps.waveAmplitude * 0.5);
+                const totalWave = wave1 + wave2;
+                
+                // 3D cylinder rotation with wave - spread across full screen
+                const radius = 100;
+                const columnSpacing = window.innerWidth / (numColumns + 1);
+                const columnOffset = (line.column + 1) * columnSpacing - window.innerWidth / 2;
+                const x = Math.sin(angle) * radius * 0.2 + columnOffset + totalWave;
+                const z = Math.cos(angle) * radius;
+                
+                const scale = 0.6 + (z + radius) / (radius * 2) * 0.5;
+                
+                // Different visibility range per column
+                const visibilityModifier = 0.2 + (Math.sin(line.column * 0.5) + 1) * 0.4;
+                const baseOpacity = 0.1 + (z + radius) / (radius * 2) * 0.9;
+                const opacity = baseOpacity * visibilityModifier * fadeOpacity;
+                
+                // Width: wide at top, narrow at bottom
+                const normalizedY = (y + totalLines * 10) / (totalLines * 20);
+                const scaleX = 0.3 + normalizedY * 0.9;
+                
+                line.el.style.transform = `translate3d(${x}px, ${y}px, ${z}px) scaleX(${scaleX}) scale(${scale})`;
+                line.el.style.opacity = opacity;
+                line.el.style.zIndex = Math.floor(z + 1);
+            });
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Initialize on load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.body.classList.add('revealed');
+            }, 100);
+            animate();
+        });
+
+        /* ================================
+           NAVIGATION LOGIC
+           ================================ */
+        const roseToggle = document.getElementById('roseToggle');
+        const navSidebar = document.getElementById('navSidebar');
+        const navAudio = new Audio();
+        navAudio.volume = 0.4;
+        let navCloseTimeout;
+
+        roseToggle.addEventListener('mouseenter', () => {
+            clearTimeout(navCloseTimeout);
+            navSidebar.classList.add('open');
+            roseToggle.style.opacity = '0';
+            roseToggle.style.pointerEvents = 'none';
+        });
+
+        roseToggle.addEventListener('mouseleave', () => {
+            navCloseTimeout = setTimeout(() => {
+                if (!navSidebar.matches(':hover')) {
+                    navSidebar.classList.remove('open');
+                    roseToggle.style.opacity = '0.9';
+                    roseToggle.style.pointerEvents = 'auto';
+                }
+            }, 100);
+        });
+
+        navSidebar.addEventListener('mouseenter', () => {
+            clearTimeout(navCloseTimeout);
+            navSidebar.classList.add('open');
+            roseToggle.style.opacity = '0';
+            roseToggle.style.pointerEvents = 'none';
+        });
+
+        navSidebar.addEventListener('mouseleave', () => {
+            navSidebar.classList.remove('open');
+            roseToggle.style.opacity = '0.9';
+            roseToggle.style.pointerEvents = 'auto';
+        });
+
+        // Build navigation items
+        const leftNamesNav = [
+            "First Merseburg Charm", "Second Merseburg Charm", "Charm against Bleeding", "Longinus Charm", "Flum Jordan Charm",
+            "Bone to Bone Charm", "Charm for Sudden Pain", "Toothache Charm of Saint Peter", "Greek Pain Charm", "SATOR AREPO TENET OPERA ROTAS",
+            "Abracadabra Diminishing Charm", "ABLANATHANALBA Palindrome", "ABLANAQANALBA Variant Palindrome", "ANANIZAPTA Charm-Word", "Tetragrammaton",
+            "AGLA", "ARARITA", "IAO", "ABRASAX", "ABRAXAS Variant", "AKRAMMACHAMARI", "SESENGENBARPHARANGES", "DOBREBAO", "SENESEILAM", "Ecce Agnus Dei (Inscription Fragment)"
+        ];
+
+        const rightNamesNav = [
+            "Miserere Nobis", "INRI", "IHS Christogram", "Chi-Rho (XP)", "Alpha and Omega",
+            "Pater Noster (Opening)", "Ave Maria (Opening)", "Kyrie Eleison", "Christe Eleison", "Sabaoth",
+            "Adonai", "Emanuel", "Michael", "Gabriel", "Raphael", "Uriel",
+            "Sancta Maria (Name-Formula)", "Crux Christi (Name-Formula)", "Amen (Standalone)", "Pax", "Lux",
+            "Salus", "Fortuna", "Deus", "Victoria"
+        ];
+
+        const audioMap = {
+            "First Merseburg Charm": "audio/sound-whisper02.mp3",
+            "Charm against Bleeding": "audio/sound-whisper03.mp3",
+            "Longinus Charm": "audio/sound-whisper04.mp3",
+            "Flum Jordan Charm": "audio/sound-whisper05.mp3",
+            "Bone to Bone Charm": "audio/sound-whisper06.mp3",
+            "Charm for Sudden Pain": "audio/sound-whisper07.mp3",
+            "SATOR AREPO TENET OPERA ROTAS": "audio/sound-whisper10.mp3",
+            "Abracadabra Diminishing Charm": "audio/sound-whisper11.mp3",
+            "Miserere Nobis": "audio/sound-whisper26.mp3",
+            "INRI": "audio/sound-whisper27.mp3",
+            "Ave Maria (Opening)": "audio/sound-whisper32.mp3",
+            "Pater Noster (Opening)": "audio/sound-whisper36.mp3",
+            "IAO": "audio/sound-whisper18.mp3"
+        };
+
+        const pageMap = {
+            "First Merseburg Charm": "whisper01.html",
+            "Charm for Sudden Pain": "whisper7.html",
+            "SATOR AREPO TENET OPERA ROTAS": "whisper10.html",
+            "Ave Maria (Opening)": "whisper32.html",
+            "Pater Noster (Opening)": "pater_noster.html",
+            "IAO": "whisper18.html"
+        };
+
+        for(let i=0; i<50; i++) {
+            const num = String(i + 1).padStart(3, '0');
+            let spellName = "";
+            if (i < 25) spellName = leftNamesNav[i];
+            else spellName = rightNamesNav[i - 25];
+
+            const link = document.createElement('div');
+            link.className = 'nav-item';
+            link.textContent = num;
+            
+            link.addEventListener('mouseenter', () => {
+                if(spellName && audioMap[spellName]) {
+                    navAudio.src = audioMap[spellName];
+                    navAudio.currentTime = 0;
+                    navAudio.play().catch(()=>{});
+                }
+            });
+            
+            link.addEventListener('mouseleave', () => { 
+                navAudio.pause(); 
+            });
+
+            link.addEventListener('click', () => {
+                if(spellName && pageMap[spellName]) {
+                    window.location.href = pageMap[spellName];
+                }
+            });
+
+            navSidebar.appendChild(link);
+        }
+
+        // הוספת כפתור WORDS אחרי 050 (המספר האחרון)
+        window.addEventListener('load', function() {
+            const allNavItems = document.querySelectorAll('.nav-item');
+            for (let i = 0; i < allNavItems.length; i++) {
+                if (allNavItems[i].textContent.trim() === "050") {
+                    const wordsLink = document.createElement('a');
+                    wordsLink.textContent = "WORDS";
+                    wordsLink.href = "witch-as-a-muse.html#archiveText";
+                    wordsLink.className = "words-link";
+                    allNavItems[i].insertAdjacentElement('afterend', wordsLink);
+                    break;
+                }
+            }
+        });
+
+        /* ================================
+           INFO TOGGLE LOGIC
+           ================================ */
+        const infoToggle = document.getElementById('infoToggle');
+        const infoPanel = document.getElementById('infoPanel');
+        let isInfoOpen = false;
+
+        infoToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isInfoOpen = !isInfoOpen;
+            
+            if (isInfoOpen) {
+                infoToggle.classList.add('open');
+                infoPanel.classList.add('open');
+            } else {
+                infoToggle.classList.remove('open');
+                infoPanel.classList.remove('open');
+            }
+        });
+
+        /* ================================
+           SOUND TOGGLE LOGIC
+           ================================ */
+        const soundToggle = document.getElementById('soundToggle');
+        const soundIcon = document.getElementById('soundIcon');
+        const backgroundAudio = new Audio('audio/sound-whisper18.mp3');
+        backgroundAudio.loop = true;
+        backgroundAudio.volume = 0.15;
+        let isSoundOn = false;
+
+        soundToggle.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            try {
+                if (!isSoundOn) {
+                    await backgroundAudio.play();
+                    isSoundOn = true;
+                    soundIcon.src = "png/sound-off.png";
+                    soundIcon.alt = "sound off";
+                } else {
+                    backgroundAudio.pause();
+                    isSoundOn = false;
+                    soundIcon.src = "png/sound-on.png";
+                    soundIcon.alt = "sound on";
+                }
+            } catch (err) {
+                console.error('Audio error:', err);
+            }
+        });
+    </script>
+</body>
+</html>

@@ -1,0 +1,730 @@
+/* =========================
+   FONT – Baskervville
+   ========================= */
+@font-face{
+  font-family:"Baskervville";
+  src:url("fonts/fonts-woff2/Baskervville-Regular.woff2") format("woff2");
+  font-weight:400;
+  font-style:normal;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Baskervville";
+  src:url("fonts/fonts-woff2/Baskervville-Italic.woff2") format("woff2");
+  font-weight:400;
+  font-style:italic;
+  font-display:swap;
+}
+@font-face{
+  font-family:"Baskervville";
+  src:url("fonts/fonts-woff2/Baskervville-SemiBold.woff2") format("woff2");
+  font-weight:600;
+  font-style:normal;
+  font-display:swap;
+}
+
+/* =========================
+   GLOBAL CURSOR & SELECTION RESET
+   ========================= */
+
+* {
+    /* 1. מעלים את הקו המהבהב (במידה ויש שדות הקלדה) */
+    caret-color: transparent !important;
+
+    /* 2. מונע אפשרות לסמן טקסט (הכחול הזה כשגוררים עכבר) */
+    user-select: none !important;
+    -webkit-user-select: none !important; /* לכרום וספארי */
+
+    /* 3. מבטיח שהעכבר תמיד יישאר חץ (או מה שבחרת) ולא יהפוך לסימן של טקסט (I) */
+    cursor: default; 
+}
+
+/* שומר על היד המצביעה רק על דברים לחיצים */
+a, button, .item, .sound-toggle, .logo-fixed {
+    cursor: pointer !important;
+}
+
+
+/* =========================
+   THEME
+   ========================= */
+:root{
+  --bg:#0f0a06;
+  --red:#b10000;
+  --grey:#8a857f;
+  --white:#f2f2f2;
+
+  --maxW:1200px;
+  --numW:70px;
+  --gutter:120px;
+  --rowGap:10px;
+
+  --listSize:14px;
+  --numSize:14px;
+  --dur:650ms;
+  --slide:34px;
+}
+
+html,body{margin:0;height:100%;}
+body{
+  background:var(--bg);
+  font-family:"Baskervville", serif;
+  overflow-x:hidden;
+}
+
+
+
+/* =========================
+   TOPBAR
+   ========================= */
+.topbar{
+  position:fixed;
+  top:20px;
+  left:24px;
+  z-index:9999;
+  right: 24px;
+justify-content: flex-end;
+  align-items:center;
+  pointer-events:none;
+}
+
+.sound-toggle{
+  position: fixed;
+  top: 30px;
+  right: 30px;
+  z-index: 10000;
+  pointer-events:auto;
+  background:transparent;
+  border:0;
+  padding:0;
+  opacity:0.85;
+  transition: opacity 0.3s ease, filter 0.3s ease;
+  cursor:pointer;
+}
+
+body.loaded .sound-toggle{
+  opacity:0.95;
+}
+
+/* מבטל את הדילה החומה בהובר */
+.sound-toggle:hover {
+  opacity: 1;
+  filter: none; /* מבטל את ה-drop-shadow */
+  transform: scale(1); /*לא זזז*/
+}
+
+.sound-toggle img{
+  width:37px;
+  height:37px;
+  display:block;
+}
+
+/* =========================
+   OPENING SCREEN CONTAINER
+   ========================= */
+.opening-container{
+  position:fixed;
+  inset:0;
+  z-index:50;
+  margin-top:0px;
+  pointer-events: none; /* <--- הוספתי רק את השורה הזאת */
+}
+
+/* =========================
+   LOGO FIXED AT TOP
+   ========================= */
+.logo-fixed{
+  position:absolute;
+  top:160px;  /* הורדת הלוגו למטה כמו בתיקון המקורי */
+  left:50%;
+  transform:translateX(-50%);
+  z-index:100;
+  opacity:0;
+  transition: opacity 1.2s ease;
+}
+
+body.loaded .logo-fixed{
+  opacity:1;
+  transition-delay:0.3s;
+}
+
+.main-logo{
+  height:160px;
+  width:auto;
+  display:block;
+}
+
+/* =========================
+   INTRO – CENTER COMPOSITION
+   ========================= */
+.intro-fixed{
+  position:absolute;
+  inset:0;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  pointer-events:none;
+  padding-top:130px;  /* התאמה ללוגו הנמוך - הטקסט קרוב יותר ללוגו */
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+
+/* Fade out intro when scrolling */
+.intro-fixed.fade-out {
+  opacity: 0;
+  transform: translateY(-30px);
+}
+
+.intro-box{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  color:var(--white);
+}
+
+.intro-layout{
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:40px;
+}
+
+.intro-content{
+  text-align:center;
+  max-width:320px;
+}
+
+/* Ornaments */
+.ornament{
+  width:80px;
+  height:auto;
+  opacity:0;
+  transition: opacity 1.2s ease, transform 1.2s ease;
+  position:relative;
+  top:0px;  /* שורה 121 - שנה את המספר כדי להזיז למעלה/למטה */
+}
+
+.ornament-left{
+  transform:translateX(-20px);
+}
+
+.ornament-right{
+  transform:translateX(20px) scaleX(-1);
+}
+
+body.loaded .ornament-left{
+  opacity:0.88;
+  transform:translateX(0);
+  transition-delay:0.8s;  /* אורנמנט שמאלי נכנס ראשון */
+}
+
+body.loaded .ornament-right{
+  opacity:0.88;
+  transform:translateX(0) scaleX(-1);
+  transition-delay:0.8s;  /* אורנמנט ימני נכנס ביחד עם השמאלי */
+}
+
+/* Welcome Text */
+.intro-text{
+  font-size:19.2px;
+  line-height:1.28;
+  opacity:0;
+  transform:translateY(6px);
+  transition: opacity 1s ease, transform 1s ease;
+  animation:none;
+}
+
+body.loaded .intro-text{
+  opacity:1;
+  transform:translateY(0);
+  transition-delay:1.4s;  /* טקסט נכנס אחרי האורנמנטים */
+  animation: gentleFloat1 5s ease-in-out infinite 2.4s;
+}
+
+/* Move to fade */
+.intro-cta{
+  margin-top:26px;
+  font-size:19px;
+  font-style:italic;
+  color:#f2f2f2;
+  letter-spacing:0.02em;
+  opacity:0;
+  transform:translateY(6px);
+  transition: opacity 1s ease, transform 1s ease;
+  animation:none;
+}
+
+body.loaded .intro-cta{
+  opacity:1;
+  transform:translateY(0);
+  transition-delay:1.8s;  /* "move to fade" נכנס אחרון */
+  animation: gentleFloat2 5.5s ease-in-out infinite 2.8s;
+}
+
+/* Gentle floating animations */
+@keyframes gentleFloat1 {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(-1px); }
+  50% { transform: translateY(1px); }
+  75% { transform: translateY(-0.5px); }
+}
+
+@keyframes gentleFloat2 {
+  0%, 100% { transform: translateY(0); }
+  25% { transform: translateY(1px); }
+  50% { transform: translateY(-0.5px); }
+  75% { transform: translateY(0.5px); }
+}
+
+/* First screen spacer */
+.spacer{ 
+  height:100vh; 
+}
+
+/* =========================
+   LIST WRAP
+   ========================= */
+.wrap{
+  min-height:220vh;
+  padding:40px 24px 160px;
+  display:flex;
+  justify-content:center;
+  box-sizing:border-box;
+  position:relative;
+  z-index:10;
+}
+
+.grid{
+  width:min(var(--maxW), 100%);
+  display:flex;
+  flex-direction:column;
+  gap:var(--rowGap);
+  transition: opacity 420ms ease, transform 420ms ease, filter 420ms ease;
+  will-change: opacity, transform;
+}
+
+/* ========= ROW GRID ========= */
+.row{
+  display:grid;
+  grid-template-columns: var(--numW) 1fr var(--gutter) 1fr var(--numW);
+  align-items:baseline;
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+/* === FADE OUT ANIMATION FOR SPELLS === */
+.row.out {
+  opacity: 0;
+  transform: translateY(-20px);
+}
+
+/* numbers */
+.num{
+  color:#f2f2f2;
+  font-size:var(--numSize);
+  opacity:0.85;
+  white-space:nowrap;
+}
+
+.item{
+  color:#f2f2f2;
+  font-size:var(--listSize);
+  font-weight:600;
+  letter-spacing:0.08em;
+  white-space:nowrap;
+  user-select:none;
+  cursor:pointer;
+}
+
+/* =========================
+   LIST ITEM STYLES - HOVER EFFECT
+   ========================= */
+
+/* מצב רגיל - הכל לבן ודולק */
+.item {
+  color: #f2f2f2;
+  transition: color 0.3s ease 0.15s; /* דיליי של 150ms לפני שמשתנה */
+}
+
+.num {
+  color: #f2f2f2;
+  transition: color 0.3s ease 0.15s;
+}
+
+/* רק כשעומדים על מילה ספציפית - השאר נכבים */
+.grid:has(.item:hover) .item:not(:hover) {
+  color: #444444;
+  transition: color 0.2s ease 0.1s;
+}
+
+.grid:has(.item:hover) .num {
+  color: #333333;
+  transition: color 0.2s ease 0.1s;
+}
+
+/* המילה שעליה עומדים נשארת לבנה - מיידי */
+.item:hover {
+  color: #ffffff;
+  transition: color 0.1s ease 0s;
+}
+/* alignments */
+.leftNum{ grid-column:1; text-align:right; padding-right:10px; }
+.leftName{ grid-column:2; text-align:left; }
+
+.rightName{ grid-column:4; text-align:right; }
+.rightNum{ grid-column:5; text-align:left; padding-left:10px; }
+
+/* ========= scroll reveal ========= */
+.leftAnim,.rightAnim{
+  opacity:0;
+  filter:blur(1px);
+  transition: transform var(--dur) ease, opacity var(--dur) ease, filter var(--dur) ease;
+}
+
+.leftAnim{ 
+  transform:translateX(calc(-1 * var(--slide))) translateY(6px); 
+}
+
+.rightAnim{ 
+  transform:translateX(var(--slide)) translateY(6px); 
+}
+
+.row.in .leftAnim,
+.row.in .rightAnim{
+  opacity:1;
+  transform:translateX(0) translateY(0);
+  filter:blur(0);
+}
+
+/* =========================
+   DETAIL MODE
+   ========================= */
+body.detail-open .grid{
+  opacity:0;
+  filter:blur(1px);
+  transform:translateX(-120px);
+  pointer-events:none;
+}
+
+.detail-page{
+  position:fixed;
+  inset:0;
+  padding:120px 24px 80px;
+  box-sizing:border-box;
+  opacity:0;
+  pointer-events:none;
+  transform:translateY(8px);
+  transition: opacity 320ms ease, transform 320ms ease;
+  z-index:8000;
+}
+
+body.detail-open .detail-page{
+  opacity:1;
+  pointer-events:auto;
+  transform:translateY(0);
+}
+
+.detail-inner{
+  width:min(52vw, 720px);
+  max-width:calc(100vw - 48px);
+  margin-left: clamp(24px, 12vw, 220px);
+}
+
+.detail-name{
+  font-size:28px;
+  font-weight:600;
+  color:var(--white);
+  line-height:1.2;
+}
+
+.detail-name + .detail-name{ 
+  margin-top:10px; 
+}
+
+.detail-meta{
+  margin-top:6px;
+  font-size:14px;
+  font-style:italic;
+  line-height:1.35;
+  opacity:0;
+  transition:opacity 180ms ease;
+  max-width:520px;
+  color:#8BE2FF;
+}
+
+.detail-block:hover .detail-meta{ 
+  opacity:1; 
+}
+
+.detail-overlay{
+  position:fixed;
+  inset:0;
+  background:rgba(0,0,0,0.0);
+  opacity:0;
+  pointer-events:none;
+  transition:opacity 240ms ease, background 240ms ease;
+  z-index:7999;
+}
+
+body.detail-open .detail-overlay{
+  background:rgba(0,0,0,0.28);
+  opacity:1;
+  pointer-events:auto;
+}
+
+/* =========================
+   NEW ARCHIVE TEXT SECTION (Left-to-Right Slide)
+   ========================= */
+.archive-section {
+  min-height: 100vh;
+  padding: 120px 24px;
+  max-width: 1000px;
+  margin: 0 auto;
+  color: #f2f2f2;
+  font-family: "Baskervville", serif;
+  font-size: 26px;
+  line-height: 1.3;
+  
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  
+  opacity: 0;
+  transition: opacity 1.2s ease; /* האנימציה של כל הבלוק נשארת עדינה */
+}
+
+.archive-section.visible {
+  opacity: 1;
+}
+
+.archive-section p {
+  margin: 0;
+  padding: 0;
+  text-align: left;
+  
+  /* --- השינוי לאנימציה משמאל לימין --- */
+  opacity: 0;
+  transform: translateX(-60px); /* מתחיל 60 פיקסלים שמאלה */
+  transition: opacity 1s ease-out, transform 1s ease-out; /* החלקה נעימה */
+}
+
+/* כשהמחלקה visible מתווספת - הפסקאות זזות למקום */
+.archive-section.visible p {
+  opacity: 1;
+  transform: translateX(0); /* חוזר למקום הטבעי */
+}
+
+/* דיליי לכניסה (Stagger Effect) - כל שורה נכנסת קצת אחרי השנייה */
+.archive-section.visible p:nth-child(1) { transition-delay: 0.1s; }
+.archive-section.visible p:nth-child(2) { transition-delay: 0.3s; } /* רווחים קצת יותר גדולים */
+.archive-section.visible p:nth-child(3) { transition-delay: 0.5s; }
+.archive-section.visible p:nth-child(4) { transition-delay: 0.7s; }
+.archive-section.visible p:nth-child(5) { transition-delay: 0.9s; }
+.archive-section.visible p:nth-child(6) { transition-delay: 1.1s; }
+.archive-section.visible p:nth-child(7) { transition-delay: 1.3s; }
+.archive-section.visible p:nth-child(8) { transition-delay: 1.5s; }
+.archive-section.visible p:nth-child(9) { transition-delay: 1.7s; }
+
+/* === הגדרות העיצוב וההזחות (נשאר כמו שביקשת) === */
+
+.indent-para {
+  text-indent: 11mm; 
+}
+
+.no-indent {
+  text-indent: 0;
+}
+
+.first-line {
+  font-style: italic;
+  margin-bottom: 30px !important;
+}
+
+.last-line {
+  font-style: italic;
+  margin-top: 30px !important;
+}
+
+.bold-text {
+  font-weight: 600;
+}
+
+.italic-text {
+  font-style: italic;
+}
+
+@media (max-width: 768px) {
+  .archive-section {
+    font-size: 20px;
+    padding: 80px 24px;
+    line-height: 1.4;
+  }
+}
+
+/* responsive */
+@media (max-width:900px){
+  :root{ 
+    --numW:56px; 
+    --gutter:28px; 
+    --listSize:16px; 
+  }
+  
+  .item{ 
+    white-space:normal; 
+  }
+  
+  .detail-name{ 
+    font-size:24px; 
+    white-space:normal; 
+  }
+  
+  .detail-inner{ 
+    width:min(86vw, 720px); 
+    margin-left:24px; 
+  }
+  
+  .intro-layout{
+    flex-direction:column;
+    gap:32px;
+  }
+  
+  .ornament{
+    width:70px;
+    top:0;
+  }
+  
+  .ornament-right{
+    transform:translateY(20px) scaleX(-1) rotate(180deg);
+  }
+  
+  body.loaded .ornament-right{
+    transform:translateY(0) scaleX(-1) rotate(180deg);
+  }
+  
+  .main-logo{
+    height:70px;
+  }
+
+  .logo-fixed {
+    top: 100px;
+  }
+
+  .intro-fixed {
+    padding-top: 80px;
+  }
+
+  /* Archive section responsive */
+  .archive-section {
+    padding: 80px 30px;
+    font-size: 17px;
+  }
+  
+  .archive-section .indent-1 {
+    padding-left: 20px;
+  }
+  
+  .archive-section .indent-2 {
+    padding-left: 40px;
+  }
+}
+
+/* =====================================================
+   קוד לעמודי WHISPER - רק הזזת כפתורים לשמאל למעלה
+   
+   העתיקי את הקוד הזה והדביקי בתוך ה-<style> 
+   של כל עמוד whisper (אחרי כל ה-CSS הקיים)
+   ===================================================== */
+
+/* הזזת כפתור הסאונד מימין לשמאל */
+.sound-toggle {
+    right: auto !important;
+    left: 24px !important;
+    top: 20px !important;
+}
+
+/* הזזת כפתור האינפו מלמטה למעלה */
+.info-toggle {
+    bottom: auto !important;
+    top: 20px !important;
+    left: 84px !important;  /* ליד הסאונד */
+}
+
+/* ביטול ההובר האדום - רק קליק פותח/סוגר */
+.info-toggle:hover img {
+    content: url('png/toggle-info-closed.png') !important;
+}
+
+.info-toggle.open img {
+    content: url('png/toggle-info-open.png') !important;
+}
+
+/* פאנל המידע נשאר למטה משמאל - לא משנים כלום */
+
+/* responsive */
+@media (max-width: 768px) {
+    .sound-toggle {
+        left: 15px !important;
+        top: 15px !important;
+    }
+    
+    .info-toggle {
+        left: 65px !important;
+        top: 15px !important;
+    }
+}
+/* =====================================================
+   קוד לעמוד הראשי (witch-as-a-muse.html)
+   רק הזזת כפתור הסאונד לשמאל
+   
+   העתיקי את הקוד הזה והדביקי בתוך ה-<style>
+   או ב-style.css
+   ===================================================== */
+
+
+/* responsive */
+@media (max-width: 768px) {
+    .sound-toggle {
+        left: 15px !important;
+        top: 15px !important;
+    }
+}
+
+/* Cursor for clickable elements */
+
+/* מעלים את פס הגלילה בכרום, ספארי ואדג' החדש */
+::-webkit-scrollbar {
+    display: none;
+}
+
+/* מעלים את פס הגלילה בפיירפוקס ואדג' ישן */
+html, body {
+    -ms-overflow-style: none;  /* IE and Edge */
+    scrollbar-width: none;  /* Firefox */
+}
+
+/* עיצוב הלינק WORDS שמופיע מתחת ל-050 */
+.words-link {
+    display: block;          /* יורד שורה מתחת למספר */
+    margin-top: 25px;        /* רווח מהמספר 050 */
+    
+    font-family: 'Baskervville', serif;
+    font-size: 12px;         /* גודל זהה למספרים בבר */
+    color: #8a857f;          /* אפור רגיל (Grey) */
+    
+    text-decoration: none;   /* בלי קו תחתון */
+    letter-spacing: 0.05em;  /* ריווח אותיות עדין */
+    line-height: 1;
+    cursor: pointer;
+    
+    transition: color 0.3s ease; /* מעבר צבע חלק */
+}
+
+/* שינוי לאדום במעבר עכבר */
+.words-link:hover {
+    color: #b10000;          /* אדום (Red) */
+}
+
+/* === תיקון כפוי: מחזיר את הכפתור לימין בכל מחיר === */
+body .sound-toggle {
+    left: auto !important;   /* מבטל את ההצמדה לשמאל */
+    right: 30px !important;  /* מצמיד לימין */
+    top: 30px !important;    /* מוודא גובה נכון */
+}

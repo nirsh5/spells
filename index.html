@@ -1,0 +1,521 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Whispers - The Witch As A Muse</title>
+  <link rel="stylesheet" href="style.css">
+  <style>
+    /* Custom Cursor */
+* { cursor: url('png/basic-cursor%20(2).png') 10 5, auto !important; } a, button, .nav-item, .rose-toggle, .info-toggle, .sound-toggle, [onclick] { cursor: url('png/basic-cursor%20(2).png') 10 5, pointer !important; }
+* { cursor: url('png/basic-cursor%20(2).png') 10 5, auto !important; }
+    /* Baskervville Font Faces */
+    @font-face {
+      font-family: 'Baskervville';
+      src: url('fonts/Baskervville-Regular.woff2') format('woff2');
+      font-weight: 400;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Baskervville';
+      src: url('fonts/Baskervville-Italic.woff2') format('woff2');
+      font-weight: 400;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'Baskervville';
+      src: url('fonts/Baskervville-Medium.woff2') format('woff2');
+      font-weight: 500;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Baskervville';
+      src: url('fonts/Baskervville-MediumItalic.woff2') format('woff2');
+      font-weight: 500;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'Baskervville';
+      src: url('fonts/Baskervville-SemiBold.woff2') format('woff2');
+      font-weight: 600;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Baskervville';
+      src: url('fonts/Baskervville-SemiBoldItalic.woff2') format('woff2');
+      font-weight: 600;
+      font-style: italic;
+    }
+    @font-face {
+      font-family: 'Baskervville';
+      src: url('fonts/Baskervville-Bold.woff2') format('woff2');
+      font-weight: 700;
+      font-style: normal;
+    }
+    @font-face {
+      font-family: 'Baskervville';
+      src: url('fonts/Baskervville-BoldItalic.woff2') format('woff2');
+      font-weight: 700;
+      font-style: italic;
+    }
+    
+    /* Remove all focus outlines and UI borders */
+    *, *:focus, *:active {
+      outline: none !important;
+      -webkit-tap-highlight-color: transparent !important;
+    }
+    button, button:focus, button:active {
+      outline: none !important;
+      border: none !important;
+    }
+    
+    /* Bold text in archive section only */
+    .archive-section .bold-text {
+      font-weight: 700;
+    }
+  </style>
+</head>
+
+<body>
+
+  <!-- TOP BAR -->
+  <div class="topbar">
+    <button class="sound-toggle" id="soundBtn" type="button" style="opacity: 0; pointer-events: none; transition: opacity 800ms ease; outline: none; border: none; right: 30px;">
+      <img src="png/sound-on.png" alt="sound" id="soundIcon" style="outline: none;">
+    </button>
+  </div>
+
+  <!-- OPENING SCREEN CONTAINER -->
+  <div class="opening-container">
+    <!-- LOGO FIXED AT TOP -->
+    <div class="logo-fixed">
+      <img src="png/logo.svg" alt="The Witch As A Muse" class="main-logo">
+    </div>
+
+    <!-- INTRO (stays in center while scrolling) -->
+    <section class="intro-fixed">
+      <div class="intro-box" id="introInner">
+        <div class="intro-layout">
+          <!-- Left ornament -->
+          <img src="png/ornament-no1.png" alt="" class="ornament ornament-left">
+          
+          <div class="intro-content">
+            <div class="intro-text">
+              welcome<br>
+              to the<br>
+              secret<br>
+              world of<br>
+              potions<br>
+              and spells,<br>
+              hope<br>
+              you're<br>
+              ready to<br>
+              learn a<br>
+              new<br>
+              langusage
+            </div>
+
+            <div class="intro-cta">move to fade.</div>
+          </div>
+          
+          <!-- Right ornament (flipped) -->
+          <img src="png/ornament-no1.png" alt="" class="ornament ornament-right">
+        </div>
+      </div>
+    </section>
+  </div>
+
+  <!-- spacer so you start with "just the intro" -->
+  <div class="spacer"></div>
+
+  <!-- LIST -->
+  <main class="wrap">
+    <section class="grid" id="grid"></section>
+  </main>
+
+  <!-- NEW ARCHIVE TEXT SECTION -->
+  <section class="archive-section" id="archiveText" style="min-height: 100vh; display: flex; flex-direction: column; justify-content: center; margin-left: auto; margin-right: auto; padding: 0 24px; max-width: 950px;">
+    
+    <p class="first-line">This is an archive of whispers.</p>
+    
+    <p class="no-indent">
+      Texts, fragments, names, and formulas collected from historical sources, including Cambridge-held manuscripts and early European records of healing and magic.
+      <span class="bold-text">The glyph system of the site is entirely original.</span>
+    </p>
+    
+    <p class="indent-para">
+      Icons and signs were constructed specifically for this archive, translating historical symbolic forms into a contemporary, digital typographic system. The project operates as a collaboration between modernist sensibilities and historical truth - a meeting point between sensation and structure, embodied belief and digital technology.
+    </p>
+    
+    <p class="no-indent">
+      These whispers exist alongside a history of violence.
+    </p>
+    
+    <p class="no-indent">
+      Accusations of witchcraft led to the persecution and execution of countless individuals <span class="bold-text">most of them women.</span>
+    </p>
+    
+    <p class="no-indent">
+      Remembering this is not optional. It is part of the work.
+    </p>
+
+    <p class="indent-para">
+      The witch appears here not as myth, but as a figure shaped by fear, gendered control, and suppressed knowledge.
+    </p>
+
+    <p class="indent-para">
+      This project is informed by feminist perspectives on witchcraft, and is especially indebted to <span class="italic-text">The Witch as Muse: Art, Gender, and Power in Early Modern Europe (Linda C. Hults, 2005)</span>, which reinforced the project’s political and conceptual direction.
+    </p>
+    
+    <p class="last-line">What remains are words.</p>
+
+  </section>
+
+  <!-- AUDIO -->
+  <audio id="ambience" src="audio/strange-whispers-415245.mp3" loop preload="auto"></audio>
+
+  <!-- DETAIL MODE -->
+  <div class="detail-overlay" id="overlay" aria-hidden="true"></div>
+  
+  <div class="detail-page" id="detailPage" aria-hidden="true">
+    <div class="detail-inner">
+      <div class="detail-block">
+        <div class="detail-name" id="womanName">—</div>
+        <div class="detail-meta" id="womanMeta"></div>
+      </div>
+      <div class="detail-block" style="margin-top: 50px;">
+        <div class="detail-name" id="spellName">—</div>
+        <div class="detail-meta" id="spellMeta"></div>
+      </div>
+    </div>
+  </div>
+  
+
+
+
+<script>
+/* =========================
+   LIST DATA
+   ========================= */
+const leftNames = [
+  "First Merseburg Charm", "Second Merseburg Charm", "Charm against Bleeding",
+  "Longinus Charm", "Flum Jordan Charm", "Bone to Bone Charm",
+  "Charm for Sudden Pain", "Toothache Charm of Saint Peter", "Greek Pain Charm",
+  "SATOR AREPO TENET OPERA ROTAS", "Abracadabra Diminishing Charm",
+  "ABLANATHANALBA Palindrome", "ABLANAQANALBA Variant Palindrome",
+  "ANANIZAPTA Charm-Word", "Tetragrammaton", "AGLA", "ARARITA", "IAO",
+  "ABRASAX", "ABRAXAS Variant", "AKRAMMACHAMARI", "SESENGENBARPHARANGES",
+  "DOBREBAO", "SENESEILAM", "Ecce Agnus Dei (Inscription Fragment)"
+];
+
+const rightNames = [
+  "Miserere Nobis", "INRI", "IHS Christogram", "Chi-Rho (XP)",
+  "Alpha and Omega", "Pater Noster (Opening)", "Ave Maria (Opening)",
+  "Kyrie Eleison", "Christe Eleison", "Sabaoth", "Adonai", "Emanuel",
+  "Michael", "Gabriel", "Raphael", "Uriel", "Sancta Maria (Name-Formula)",
+  "Crux Christi (Name-Formula)", "Amen (Standalone)", "Pax", "Lux",
+  "Salus", "Fortuna", "Deus", "Victoria"
+];
+
+const roman = [
+  "001","002","003","004","005","006","007","008","009","010",
+  "011","012","013","014","015","016","017","018","019","020",
+  "021","022","023","024","025","026","027","028","029","030",
+  "031", "032", "033", "034", "035", "036", "037", "038", "039", "040",
+  "041", "042", "043", "044", "045", "046", "047", "048", "049", "050"
+];
+
+/* =========================
+   DETAIL CONTENT
+   ========================= */
+const DETAILS = {
+  "First Merseburg Charm": {
+    womanName: "Theoris of Lemnos",
+    womanMeta: "(before 323 BC) — Cause of death unknown; accused of sorcery (Greece)",
+    spellName: "First Merseburg Charm",
+    spellMeta: [
+      "language: Old High German",
+      "date: 10th century",
+      "function: Release / unbinding charm",
+      "source: Merseburg Cathedral Manuscript (Merseburg Charms)"
+    ]
+  },
+  "IAO": {
+    womanName: "—",
+    womanMeta: "",
+    spellName: "IAO",
+    spellMeta: [
+      "language: Greek",
+      "date: Roman period (very frequent in Greek magical texts)",
+      "function: Invoked divine name in Greek magic (voces magicae)",
+      "source: Greek Magical Papyri / late antique magical texts (IAO)"
+    ]
+  }
+};
+
+
+/* =========================
+   SOUND MAPPING
+   ========================= */
+const spellAudios = {
+  "First Merseburg Charm": "audio/sound-whisper02.mp3",
+  "Charm against Bleeding": "audio/sound-whisper03.mp3",
+  "Longinus Charm": "audio/sound-whisper04.mp3",
+  "Flum Jordan Charm": "audio/sound-whisper05.mp3",
+  "Bone to Bone Charm": "audio/sound-whisper06.mp3",
+  "Charm for Sudden Pain": "audio/sound-whisper07.mp3",
+  "SATOR AREPO TENET OPERA ROTAS": "audio/sound-whisper10.mp3",
+  "Abracadabra Diminishing Charm": "audio/sound-whisper11.mp3",
+  "IAO": "audio/sound-whisper18.mp3",
+  "Miserere Nobis": "audio/sound-whisper26.mp3",
+  "INRI": "audio/sound-whisper27.mp3",
+  "Ave Maria (Opening)": "audio/sound-whisper32.mp3",
+  "Pater Noster (Opening)": "audio/sound-whisper36.mp3"
+};
+
+/* =========================
+   PAGE LINKS MAPPING
+   ========================= */
+const spellPages = {
+  "First Merseburg Charm": "whisper01.html",
+  "Charm for Sudden Pain": "whisper7.html",
+  "SATOR AREPO TENET OPERA ROTAS": "whisper10.html",
+  "IAO": "whisper18.html",
+  "Ave Maria (Opening)": "whisper32.html",
+  "Pater Noster (Opening)": "pater_noster.html"
+};
+
+
+/* =========================
+   BUILD GRID
+   ========================= */
+const grid = document.getElementById("grid");
+const rows = Math.max(leftNames.length, rightNames.length);
+
+const hoverAudio = new Audio();
+hoverAudio.volume = 0.4;
+
+for(let i=0; i<rows; i++){
+  const row = document.createElement("div");
+  row.className = "row";
+
+  const setupItem = (el, title) => {
+    if(!title) return;
+
+    el.addEventListener("mouseenter", () => {
+      if(spellAudios[title]){
+        hoverAudio.src = spellAudios[title];
+        hoverAudio.currentTime = 0;
+        hoverAudio.play().catch(() => {});
+      }
+    });
+    
+    el.addEventListener("mouseleave", () => {
+      hoverAudio.pause();
+    });
+
+    el.addEventListener("click", () => {
+      const clean = title.trim();
+      
+      if (spellPages[clean]) {
+        window.location.href = spellPages[clean];
+      } else {
+        openDetail(clean);
+      }
+    });
+  };
+
+  const ln = document.createElement("div");
+  ln.className = "num leftNum leftAnim"; 
+  ln.textContent = roman[i] || "";
+
+  const lt = document.createElement("div");
+  lt.className = "item leftName leftAnim"; 
+  lt.textContent = leftNames[i] || "";
+  setupItem(lt, leftNames[i]); 
+
+  const rt = document.createElement("div");
+  rt.className = "item rightName rightAnim"; 
+  rt.textContent = rightNames[i] || "";
+  setupItem(rt, rightNames[i]); 
+
+  const rn = document.createElement("div");
+  rn.className = "num rightNum rightAnim"; 
+  rn.textContent = roman[i+25] || "";
+
+  row.append(ln, lt, rt, rn);
+  grid.appendChild(row);
+}
+
+/* =========================
+   UI LOGIC & EFFECTS
+   ========================= */
+window.addEventListener('load', () => {
+  setTimeout(() => { document.body.classList.add('loaded'); }, 100);
+  
+  // Show sound button after intro animation completes (1200ms opacity + delay)
+  setTimeout(() => {
+    const soundBtn = document.getElementById('soundBtn');
+    if (soundBtn) {
+      soundBtn.style.opacity = '1';
+      soundBtn.style.pointerEvents = 'auto';
+    }
+  }, 1500); // Shows after intro fade-in completes
+});
+
+// Fade out intro when scrolling - only after spells are gone
+const introSection = document.querySelector('.intro-fixed');
+const logoSection = document.querySelector('.logo-fixed');
+
+window.addEventListener('scroll', () => {
+  const scrolled = window.scrollY;
+  
+  // Start fading out earlier - after 1.5 screens instead of 2.2
+  const startFadeAt = window.innerHeight * 1.5; // Starts fading earlier
+  const fadeDistance = window.innerHeight * 0.3; // Faster fade (shorter distance)
+  
+  if (scrolled > startFadeAt) {
+    const fadeAmount = Math.min((scrolled - startFadeAt) / fadeDistance, 1);
+    introSection.style.opacity = 1 - fadeAmount;
+    logoSection.style.opacity = 1 - fadeAmount;
+  } else {
+    if (document.body.classList.contains('loaded')) {
+      introSection.style.opacity = '';
+      logoSection.style.opacity = '';
+    }
+  }
+});
+
+// Scroll Reveal with FADE OUT effect
+let lastScrollY = window.scrollY;
+const gridElement = document.getElementById("grid");
+const archiveSection = document.getElementById("archiveText");
+
+const io = new IntersectionObserver(entries => {
+  const scrollingDown = window.scrollY > lastScrollY;
+  lastScrollY = window.scrollY;
+  
+  entries.forEach((e, index) => {
+    setTimeout(() => {
+      e.target.classList.toggle("in", e.isIntersecting);
+    }, index * 50);
+  });
+}, { 
+  threshold: 0.1,
+  rootMargin: "-5% 0px -5% 0px"
+});
+
+document.querySelectorAll(".row").forEach(r => io.observe(r));
+
+// FADE OUT observer - makes spells disappear when scrolling past them
+const fadeOutObserver = new IntersectionObserver(entries => {
+  entries.forEach((e, index) => {
+    if (!e.isIntersecting && e.boundingClientRect.top < 0) {
+      // Element has scrolled past the top
+      setTimeout(() => {
+        e.target.classList.add("out");
+      }, index * 30);
+    } else if (e.isIntersecting) {
+      // Element is back in view
+      e.target.classList.remove("out");
+    }
+  });
+}, {
+  threshold: 0,
+  rootMargin: "0px 0px 50% 0px"
+});
+
+document.querySelectorAll(".row").forEach(r => fadeOutObserver.observe(r));
+
+// Archive text reveal (עם איפוס אנימציה הלוך-חזור)
+const archiveObserver = new IntersectionObserver(entries => {
+  entries.forEach(e => {
+    if (e.isIntersecting) {
+      // נכנס למסך - מפעיל אנימציה
+      e.target.classList.add("visible");
+    } else {
+      // יצא מהמסך - מכבה אנימציה כדי שתפעל שוב בכניסה הבאה
+      e.target.classList.remove("visible");
+    }
+  });
+}, {
+  threshold: 0.1, // מגיב מוקדם יותר
+  rootMargin: "200px 0px -50px 0px" // מתחיל אנימציה כבר 200px לפני שנכנס למסך
+});
+
+// archiveSection כבר הוגדר למעלה בקוד שלך, אז רק מפעילים עליו את הצופה
+if (archiveSection) {
+  archiveObserver.observe(archiveSection);
+}
+
+// Sound Toggle
+const audio = document.getElementById("ambience");
+const btn = document.getElementById("soundBtn");
+const soundIcon = document.getElementById("soundIcon");
+let isOn = false;
+audio.volume = 0.12;
+
+btn.addEventListener("click", async (e) => {
+  e.stopPropagation();
+  try {
+    if(!isOn){
+      await audio.play();
+      isOn = true;
+      soundIcon.src = "png/sound-off.png";
+    } else {
+      audio.pause();
+      isOn = false;
+      soundIcon.src = "png/sound-on.png";
+    }
+  } catch(err) { console.error(err); }
+});
+
+/* =========================
+   DETAIL LOGIC (POPUP)
+   ========================= */
+const overlay = document.getElementById("overlay");
+const detailPage = document.getElementById("detailPage");
+const womanNameEl = document.getElementById("womanName");
+const womanMetaEl = document.getElementById("womanMeta");
+const spellNameEl = document.getElementById("spellName");
+const spellMetaEl = document.getElementById("spellMeta");
+
+function openDetail(title){
+  const d = DETAILS[title];
+  if(d){
+    womanNameEl.textContent = d.womanName;
+    womanMetaEl.textContent = d.womanMeta;
+    spellNameEl.textContent = d.spellName;
+    spellMetaEl.innerHTML = d.spellMeta.map(x => escapeHTML(x)).join("<br>");
+  } else {
+    womanNameEl.textContent = "—";
+    womanMetaEl.textContent = "";
+    spellNameEl.textContent = title || "—";
+    spellMetaEl.innerHTML = "";
+  }
+  document.body.classList.add("detail-open");
+  setTimeout(() => {
+    detailPage.setAttribute("aria-hidden","false");
+    overlay.setAttribute("aria-hidden","false");
+  }, 420);
+}
+
+function closeDetail(){
+  detailPage.setAttribute("aria-hidden","true");
+  overlay.setAttribute("aria-hidden","true");
+  document.body.classList.remove("detail-open");
+}
+
+overlay.addEventListener("click", closeDetail);
+window.addEventListener("keydown", (e) => { if(e.key === "Escape") closeDetail(); });
+
+function escapeHTML(str){
+  return String(str).replaceAll("&","&amp;").replaceAll("<","&lt;").replaceAll(">","&gt;").replaceAll('"',"&quot;").replaceAll("'","&#039;");
+}
+
+</script>
+
+
+
+</body>
+</html>

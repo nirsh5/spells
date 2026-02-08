@@ -1,0 +1,646 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Whisper 07 - Old English Ghost</title>
+    <style>
+        * { cursor: url('png/basic-cursor%20(2).png') 10 5, auto !important; } a, button, .nav-item, .rose-toggle, .info-toggle, .sound-toggle, [onclick] { cursor: url('png/basic-cursor%20(2).png') 10 5, pointer !important; }
+* {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            background-color: #0f0a06;
+            width: 100vw;
+            height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Courier New', monospace;
+            overflow: hidden;
+            perspective: 800px;
+            opacity: 0;
+            transition: opacity 1200ms ease;
+        }
+        
+        body.revealed {
+            opacity: 1;
+        }
+        
+        .container {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transform-style: preserve-3d;
+        }
+        
+        .spiral {
+            position: relative;
+            transform-style: preserve-3d;
+        }
+        
+        .word {
+            position: absolute;
+            color: #b10000;
+            font-size: 15px;
+            font-weight: bold;
+            white-space: nowrap;
+            text-shadow: 0 0 10px rgba(177, 0, 0, 0.6);
+            transform-style: preserve-3d;
+            will-change: transform, opacity;
+            opacity: 0;
+        }
+        
+        /* כפתור ורד - למעלה משמאל */
+        .rose-toggle {
+            position: fixed;
+            top: 30px;
+            left: 24px;
+            z-index: 10001;
+            width: 50px;
+            height: 50px;
+            background-image: url('png/rose.png');
+            background-size: contain;
+            background-repeat: no-repeat;
+            background-position: center;
+            background-color: transparent;
+            border: none;
+            cursor: pointer;
+            opacity: 0;
+            transition: opacity 400ms ease;
+            pointer-events: auto;
+        }
+
+        body.revealed .rose-toggle {
+            opacity: 0.9;
+        }
+
+        .rose-toggle:hover {
+            opacity: 1;
+        }
+
+        /* הסתר את כפתור הורד כשהבר פתוח */
+        .nav-sidebar.open ~ .rose-toggle {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+     /* הבר הצדדי */
+        .nav-sidebar {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100px;
+            height: 100vh;
+            background: #0f0a06;
+            z-index: 10000;
+            transform: translateX(-100%);
+            transition: transform 0.5s cubic-bezier(0.25, 1, 0.5, 1);
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding-top: 30px; /* שונה מ-15 ל-30 כדי להתאים לשאר העמודים */
+            padding-bottom: 40px;
+            overflow-y: auto;
+            scrollbar-width: none;
+        }
+        .nav-sidebar::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-sidebar.open {
+            transform: translateX(0);
+        }
+
+        .nav-home-btn {
+            width: 50px;
+            height: 50px;
+            margin-bottom: 20px;
+            cursor: pointer;
+            opacity: 1;
+            display: block;
+        }
+
+        .nav-home-btn:hover {
+            filter: brightness(1.2);
+        }
+
+        .nav-item {
+            font-family: "Baskervville", serif;
+            font-size: 16px;
+            color: #f2f2f2;
+            text-decoration: none;
+            padding: 8px 0;
+            width: 100%;
+            text-align: center;
+            opacity: 0.4;
+            transition: all 0.2s ease;
+            cursor: pointer;
+            letter-spacing: 1px;
+        }
+
+        .nav-item:hover {
+            color: #b10000;
+            opacity: 1;
+            font-weight: 600;
+            transform: scale(1.15);
+        }
+
+        /* כפתור סאונד - אחרי האינפו */
+        .sound-toggle {
+            pointer-events: auto;
+            position: fixed;
+            top: 38px;
+            right: 30px;
+            z-index: 10000;
+            background: transparent;
+            border: 0;
+            padding: 0;
+            opacity: 0;
+            transition: all 400ms ease;
+            cursor: pointer;
+        }
+
+        body.revealed .sound-toggle {
+            opacity: 0.95;
+        }
+
+        .sound-toggle:hover {
+            opacity: 1;
+            filter: none;
+        }
+
+        .sound-toggle img {
+            width: 37px;
+            height: 37px;
+            display: block;
+        }
+        /* כפתור אינפו - ליד הורד */
+        .info-toggle {
+            position: fixed;
+            top: 30px;
+            left: 84px;
+            z-index: 10000;
+            pointer-events: auto;
+            background: transparent;
+            border: 0;
+            padding: 0;
+            opacity: 0;
+            transition: all 400ms ease;
+            cursor: pointer;
+        }
+
+        body.revealed .info-toggle {
+            opacity: 0.9;
+        }
+
+        .info-toggle:hover {
+            opacity: 1;
+        }
+
+        .info-toggle img {
+            width: 40px;
+            height: auto;
+            display: block;
+            transition: all 0.3s ease;
+        }
+
+        /* כשהאינפו פתוח */
+        .info-toggle.open img {
+            content: url('png/toggle-info-open.png');
+        }
+
+        /* פאנל מידע - מעודכן */
+        .info-panel {
+            position: fixed;
+            bottom: 30px;
+            left: 30px;
+            z-index: 9998;
+            display: flex;
+            gap: 40px;
+            align-items: center;
+            opacity: 0;
+            pointer-events: none;
+            transform: translateY(10px);
+            transition: all 400ms ease;
+        }
+
+        .info-panel.open {
+            opacity: 1;
+            pointer-events: auto;
+            transform: translateY(0);
+        }
+
+        .info-section {
+            display: flex;
+            flex-direction: column;
+            gap: 0px;
+            max-width: 320px;
+        }
+
+        .info-line {
+            font-family: 'Baskervville', serif;
+            font-size: 14px;
+            font-style: italic;
+            font-weight: 400;
+            color: #b10000;
+            line-height: 1.2;
+        }
+        
+        /* Responsive */
+        @media (max-width: 768px) {
+            .rose-toggle {
+                top: 15px;
+                left: 15px;
+                width: 40px;
+                height: 40px;
+            }
+
+            .info-toggle {
+                top: 15px;
+                left: 65px;
+            }
+            
+            .info-toggle img {
+                width: 30px;
+            }
+
+            .sound-toggle {
+                top: 18px;
+                right: 20px;
+            }
+            
+            .sound-toggle img {
+                width: 30px;
+                height: 30px;
+            }
+            
+            .info-panel {
+                bottom: 20px;
+                left: 20px;
+                gap: 15px;
+            }
+            
+            .info-line {
+                font-size: 12px;
+            }
+            
+            .info-section {
+                max-width: 200px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .info-panel {
+                flex-direction: column;
+                gap: 10px;
+            }
+            
+            .info-line {
+                font-size: 11px;
+            }
+            
+            .info-section {
+                max-width: 180px;
+            }
+        }
+
+        /* עיצוב כפוי ללינק WORDS */
+a.words-link {
+    display: block !important;
+    margin-top: 30px !important;       /* רווח מה-050 */
+    
+    font-family: 'Baskervville', serif !important; /* הפונט הנכון */
+    font-size: 12px !important;        /* גודל כמו המספרים */
+    line-height: 1 !important;
+    
+    color: #8a857f !important;         /* צבע אפור התחלתי */
+    text-decoration: none !important;  /* מעלים את הקו התחתון המעצבן */
+    
+    transition: color 0.3s ease !important;
+}
+
+/* מצב הובר - הופך לאדום */
+a.words-link:hover {
+    color: #b10000 !important;         /* אדום כמו ה-050 */
+    text-decoration: none !important;
+    cursor: pointer !important;
+}
+    </style>
+</head>
+<body>
+    
+    <!-- AUDIO -->
+    <audio id="audio" loop>
+        <source src="audio/sound-whisper07.mp3" type="audio/mpeg">
+    </audio>
+
+    <!-- ROSE TOGGLE -->
+    <button class="rose-toggle" id="roseToggle" type="button"></button>
+
+    <!-- NAV SIDEBAR -->
+    <nav class="nav-sidebar" id="navSidebar">
+        <a href="witch-as-a-muse.html" title="Back to Home">
+            <img src="png/rose.png" alt="Home" class="nav-home-btn">
+        </a>
+    </nav>
+
+    <!-- SOUND TOGGLE -->
+    <button class="sound-toggle" id="soundBtn" type="button">
+        <img src="png/sound-on.png" id="soundIcon" alt="sound">
+    </button>
+
+    <!-- INFO TOGGLE -->
+    <button class="info-toggle" id="infoToggle" type="button">
+        <img src="png/toggle-info-closed.png" alt="info">
+    </button>
+
+    <!-- INFO PANEL -->
+   <div class="info-panel" id="infoPanel">
+        <div class="info-section">
+            <div class="info-line">title: Charm for Sudden Pain</div>
+            <div class="info-line">language: Old English</div>
+            <div class="info-line">date: 10th–11th century</div>
+        </div>
+        <div class="info-section">
+            <div class="info-line">function: Expulsion of pain / spirit</div>
+            <div class="info-line">source: Lacnunga, British Library Harley MS 585</div>
+            <div class="info-line">(Wið fǣrstice tradition)</div>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="spiral" id="spiral"></div>
+    </div>
+    
+    <script>
+        const words = ["HER", "COM", "SE", "EARME", "GAEST", "OFER", "ÆCER", "LANDES", "NAM", "HIM", "HIS", "NAMAN", "AND", "GEWAT"];
+        
+        const totalWords = 60;
+        const spiralElement = document.getElementById('spiral');
+        const introDelay = 120;
+        const startTime = performance.now();
+        
+        // Elements
+        const audio = document.getElementById('audio');
+        const soundBtn = document.getElementById('soundBtn');
+        const soundIcon = document.getElementById('soundIcon');
+        const infoToggle = document.getElementById('infoToggle');
+        const infoPanel = document.getElementById('infoPanel');
+        
+        // States
+        let isSoundOn = false;
+        let isInfoOpen = false;
+        
+        // Create word elements
+        const wordElements = [];
+        for (let i = 0; i < totalWords; i++) {
+            const el = document.createElement('div');
+            el.className = 'word';
+            el.textContent = words[i % words.length];
+            spiralElement.appendChild(el);
+            wordElements.push({
+                el: el,
+                baseAngle: (i / totalWords) * Math.PI * 6,
+                baseY: (totalWords - 1 - i) * 12 - (totalWords * 6),
+                appearTime: i * introDelay,
+                visible: false
+            });
+        }
+        
+        let phase = 0;
+        
+        function animate(currentTime) {
+            const elapsed = currentTime - startTime;
+            phase += 0.003;
+            
+            wordElements.forEach((word) => {
+                if (!word.visible && elapsed > word.appearTime) {
+                    word.visible = true;
+                }
+                
+                if (!word.visible) return;
+                
+                const timeSinceAppear = elapsed - word.appearTime;
+                const fadeIn = Math.min(1, timeSinceAppear / 500);
+                
+                const angle = word.baseAngle + phase;
+                
+                const yOffset = (word.baseY + phase * 20) % (totalWords * 12);
+                const y = yOffset < -(totalWords * 6) ? yOffset + (totalWords * 12) : yOffset;
+                
+                const radius = 120;
+                const x = Math.sin(angle) * radius;
+                const z = Math.cos(angle) * radius;
+                
+                const scale = 0.6 + (z + radius) / (radius * 2) * 0.5;
+                const depthOpacity = 0.2 + (z + radius) / (radius * 2) * 0.8;
+                const opacity = depthOpacity * fadeIn;
+                
+                const normalizedY = (y + totalWords * 6) / (totalWords * 12);
+                const letterSpacing = 1 + (1 - normalizedY) * 6;
+                
+                word.el.style.transform = `translate3d(${x}px, ${y}px, ${z}px) scale(${scale})`;
+                word.el.style.opacity = opacity;
+                word.el.style.letterSpacing = `${letterSpacing}px`;
+                word.el.style.zIndex = Math.floor(z + 200);
+            });
+            
+            requestAnimationFrame(animate);
+        }
+        
+        // Update sound icon
+        function updateSoundIcon() {
+            soundIcon.src = isSoundOn ? "png/sound-off.png" : "png/sound-on.png";
+            soundIcon.alt = isSoundOn ? "sound off" : "sound on";
+        }
+        
+        // Page load
+        window.addEventListener('load', () => {
+            setTimeout(() => {
+                document.body.classList.add('revealed');
+            }, 100);
+            
+            requestAnimationFrame(animate);
+            audio.volume = 0.15;
+            updateSoundIcon();
+        });
+        
+        // Sound button
+        soundBtn.addEventListener('click', async (e) => {
+            e.stopPropagation();
+            
+            try {
+                if (!isSoundOn) {
+                    await audio.play();
+                    isSoundOn = true;
+                } else {
+                    audio.pause();
+                    isSoundOn = false;
+                }
+                updateSoundIcon();
+            } catch (err) {
+                console.error('Audio error:', err);
+            }
+        });
+        
+        // Info toggle
+        infoToggle.addEventListener('click', (e) => {
+            e.stopPropagation();
+            isInfoOpen = !isInfoOpen;
+            
+            if (isInfoOpen) {
+                infoToggle.classList.add('open');
+                infoPanel.classList.add('open');
+            } else {
+                infoToggle.classList.remove('open');
+                infoPanel.classList.remove('open');
+            }
+        });
+
+        // Navigation logic
+        const roseToggle = document.getElementById('roseToggle');
+        const navSidebar = document.getElementById('navSidebar');
+        const navAudio = new Audio();
+        navAudio.volume = 0.4;
+        let navCloseTimeout;
+
+        roseToggle.addEventListener('mouseenter', () => {
+            clearTimeout(navCloseTimeout);
+            navSidebar.classList.add('open');
+            roseToggle.style.opacity = '0';
+            roseToggle.style.pointerEvents = 'none';
+        });
+
+        roseToggle.addEventListener('mouseleave', () => {
+            navCloseTimeout = setTimeout(() => {
+                if (!navSidebar.matches(':hover')) {
+                    navSidebar.classList.remove('open');
+                    roseToggle.style.opacity = '0.9';
+                    roseToggle.style.pointerEvents = 'auto';
+                }
+            }, 100);
+        });
+
+        navSidebar.addEventListener('mouseenter', () => {
+            clearTimeout(navCloseTimeout);
+            navSidebar.classList.add('open');
+            roseToggle.style.opacity = '0';
+            roseToggle.style.pointerEvents = 'none';
+        });
+
+        navSidebar.addEventListener('mouseleave', () => {
+            navSidebar.classList.remove('open');
+            roseToggle.style.opacity = '0.9';
+            roseToggle.style.pointerEvents = 'auto';
+        });
+
+        // Build navigation items
+        const leftNamesNav = [
+            "First Merseburg Charm", "Second Merseburg Charm", "Charm against Bleeding", "Longinus Charm", "Flum Jordan Charm",
+            "Bone to Bone Charm", "Charm for Sudden Pain", "Toothache Charm of Saint Peter", "Greek Pain Charm", "SATOR AREPO TENET OPERA ROTAS",
+            "Abracadabra Diminishing Charm", "ABLANATHANALBA Palindrome", "ABLANAQANALBA Variant Palindrome", "ANANIZAPTA Charm-Word", "Tetragrammaton",
+            "AGLA", "ARARITA", "IAO", "ABRASAX", "ABRAXAS Variant", "AKRAMMACHAMARI", "SESENGENBARPHARANGES", "DOBREBAO", "SENESEILAM", "Ecce Agnus Dei (Inscription Fragment)"
+        ];
+
+        const rightNamesNav = [
+            "Miserere Nobis", "INRI", "IHS Christogram", "Chi-Rho (XP)", "Alpha and Omega",
+            "Pater Noster (Opening)", "Ave Maria (Opening)", "Kyrie Eleison", "Christe Eleison", "Sabaoth",
+            "Adonai", "Emanuel", "Michael", "Gabriel", "Raphael", "Uriel",
+            "Sancta Maria (Name-Formula)", "Crux Christi (Name-Formula)", "Amen (Standalone)", "Pax", "Lux",
+            "Salus", "Fortuna", "Deus", "Victoria"
+        ];
+
+        const audioMap = {
+            "First Merseburg Charm": "audio/sound-whisper02.mp3",
+            "Charm against Bleeding": "audio/sound-whisper03.mp3",
+            "Longinus Charm": "audio/sound-whisper04.mp3",
+            "Flum Jordan Charm": "audio/sound-whisper05.mp3",
+            "Bone to Bone Charm": "audio/sound-whisper06.mp3",
+            "Charm for Sudden Pain": "audio/sound-whisper07.mp3",
+            "SATOR AREPO TENET OPERA ROTAS": "audio/sound-whisper10.mp3",
+            "Abracadabra Diminishing Charm": "audio/sound-whisper11.mp3",
+            "IAO": "audio/sound-whisper18.mp3",
+            "Miserere Nobis": "audio/sound-whisper26.mp3",
+            "INRI": "audio/sound-whisper27.mp3",
+            "Ave Maria (Opening)": "audio/sound-whisper32.mp3",
+            "Pater Noster (Opening)": "audio/sound-whisper36.mp3"
+        };
+
+        const pageMap = {
+            "First Merseburg Charm": "whisper01.html",
+            "Charm for Sudden Pain": "whisper7.html",
+            "SATOR AREPO TENET OPERA ROTAS": "whisper10.html",
+            "IAO": "whisper18.html",
+            "Ave Maria (Opening)": "whisper32.html",
+            "Pater Noster (Opening)": "pater_noster.html"
+        };
+
+        for(let i=0; i<50; i++) {
+            const num = String(i + 1).padStart(3, '0');
+            let spellName = "";
+            if (i < 25) spellName = leftNamesNav[i];
+            else spellName = rightNamesNav[i - 25];
+
+            const link = document.createElement('div');
+            link.className = 'nav-item';
+            link.textContent = num;
+            
+            link.addEventListener('mouseenter', () => {
+                if(spellName && audioMap[spellName]) {
+                    navAudio.src = audioMap[spellName];
+                    navAudio.currentTime = 0;
+                    navAudio.play().catch(()=>{});
+                }
+            });
+            
+            link.addEventListener('mouseleave', () => { 
+                navAudio.pause(); 
+            });
+
+            link.addEventListener('click', () => {
+                if(spellName && pageMap[spellName]) {
+                    window.location.href = pageMap[spellName];
+                }
+            });
+
+            navSidebar.appendChild(link);
+        }
+        
+    </script>
+
+    <script>
+window.addEventListener('load', function() {
+    // 1. עובר על כל האלמנטים בעמוד כדי למצוא את זה שכתוב בו "050"
+    const allElements = document.body.getElementsByTagName("*");
+    
+    for (let i = 0; i < allElements.length; i++) {
+        const el = allElements[i];
+        
+        // בודק אם זה הטקסט המדויק, בלי רווחים
+        if (el.children.length === 0 && el.textContent.trim() === "050") {
+            
+            // 2. יוצר את הלינק
+            const link = document.createElement('a');
+            link.textContent = "WORDS";
+            link.href = "witch-as-a-muse.html#archiveText"; // חזרה לארכיון
+            link.className = "words-link";
+            
+            // 3. מדביק אותו מיד אחרי ה-050 (באותו "אבא")
+            el.insertAdjacentElement('afterend', link);
+            
+            // סיימנו, אפשר לצאת מהלולאה
+            break;
+        }
+    }
+});
+</script>
+
+</body>
+</html>
